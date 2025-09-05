@@ -28,7 +28,7 @@ Replace the placeholders:
 1. Clone the repository:
 ```bash
 git clone <repository-url>
-cd pay-role
+cd payroll
 ```
 
 2. Create a virtual environment (recommended):
