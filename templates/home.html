@@ -1,0 +1,66 @@
+# Save under templates/home.html
+
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Payroll + Biometric (Prototype)</title>
+  <style>
+    body{font-family:system-ui,Segoe UI,Arial;padding:24px;max-width:920px;margin:auto}
+    h1{margin:0 0 16px}
+    section{border:1px solid #ddd;border-radius:12px;padding:16px;margin:16px 0}
+    input,button{padding:8px 12px;margin:4px}
+    .row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+    code{background:#f6f6f6;padding:2px 6px;border-radius:6px}
+  </style>
+</head>
+<body>
+  <h1>Payroll + Biometric (Prototype)</h1>
+
+  <section>
+    <h3>1) Attendance Sync (Matrix COSEC)</h3>
+    <div class="row">
+      <label>Start <input id="s" type="date" /></label>
+      <label>End <input id="e" type="date" /></label>
+      <button onclick="sync()">Sync Now</button>
+    </div>
+    <pre id="r1"></pre>
+  </section>
+
+  <section>
+    <h3>2) Run Payroll</h3>
+    <div class="row">
+      <label>Period <input id="p" placeholder="YYYY-MM" /></label>
+      <button onclick="runp()">Run</button>
+    </div>
+    <pre id="r2"></pre>
+  </section>
+
+  <section>
+    <h3>3) Export Payslips</h3>
+    <div class="row">
+      <label>Period <input id="xp" placeholder="YYYY-MM" /></label>
+      <a id="xlink" href="#">Download CSV</a>
+    </div>
+  </section>
+
+  <script>
+    async function sync(){
+      const start=document.getElementById('s').value;
+      const end=document.getElementById('e').value;
+      const r = await fetch('/api/attendance/sync', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({start, end})});
+      document.getElementById('r1').textContent = await r.text();
+    }
+    async function runp(){
+      const period=document.getElementById('p').value;
+      const r = await fetch('/api/payroll/run', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({period})});
+      document.getElementById('r2').textContent = await r.text();
+    }
+    const xp=document.getElementById('xp');
+    xp.addEventListener('input', ()=>{
+      document.getElementById('xlink').href = '/api/payslips/'+xp.value+'/export';
+    });
+  </script>
+</body>
+</html>
